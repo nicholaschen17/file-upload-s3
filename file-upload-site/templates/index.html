@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fiction library — downloads</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --accent: #7c9cbf;
+      --accent-hover: #a8bdd4;
+      --border: #2d3a4d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Georgia", "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .wrap {
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem;
+    }
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0 0 0.35rem;
+      letter-spacing: 0.02em;
+    }
+    .lede { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin-top: 1rem;
+    }
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-family: system-ui, sans-serif;
+    }
+    nav a:hover { color: var(--accent-hover); text-decoration: underline; }
+    main .wrap { padding-top: 2rem; padding-bottom: 3rem; }
+    ul.files {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    ul.files li {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 0.65rem;
+      background: var(--surface);
+    }
+    ul.files a {
+      display: block;
+      padding: 0.85rem 1rem;
+      color: var(--text);
+      text-decoration: none;
+      font-family: system-ui, sans-serif;
+      font-size: 0.95rem;
+    }
+    ul.files a:hover { background: rgba(124, 156, 191, 0.08); }
+    .meta {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+    .empty {
+      color: var(--muted);
+      font-style: italic;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Fiction library</h1>
+      <p class="lede">Public PDFs stored in S3. Choose a title to download.</p>
+      <nav>
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('login') }}">Admin login</a>
+        <a href="{{ url_for('upload') }}">Upload</a>
+        <a href="{{ url_for('logout') }}">Log out</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="wrap">
+      {% if files %}
+      <ul class="files">
+        {% for obj in files %}
+        <li>
+          <a href="{{ url_for('download', key=obj.Key) }}">
+            {{ obj.Key.removeprefix('fiction/') }}
+            <span class="meta">
+              {% if obj.Size %}{{ (obj.Size / 1024) | round(1) }} KB{% endif %}
+              {% if obj.LastModified %} · {{ obj.LastModified.strftime('%Y-%m-%d') }}{% endif %}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">No files in the library yet.</p>
+      {% endif %}
+    </div>
+  </main>
+</body>
+</html>
